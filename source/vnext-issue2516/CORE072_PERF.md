@@ -1,0 +1,13 @@
+# V4.14.6 Core 0.7.2 and performance candidate
+
+This development candidate overlays the exact accepted V4.14.5 ZIP (SHA-256 204950c064b7c07a1970868fd1e0d0113831f747630a1f97bea5b72df250143a). It is not a released package. Preserve public stable metadata.
+
+- Shared Core pinned to 438377217984c575d9caaa0ce401e990ca5cc343 (0.7.2); canonical verify and release audit pass, 9/9 referenced assets. No generic fork changes. The optional generic notification capability is explicitly disabled; existing NTFY settings and action remain available, so no duplicate notification send path is introduced.
+- Module-specific read-only native inventory decoder: last 100 records, bounded tail reads, typed JSON receipt fields only, missing inventory empty, invalid record fails closed. Quarantine fixes the legacy empty filename defect using the recorded basename. Failures batching retained.
+- Watchdog: batch SHA-256/mode checks with original single-file repair fallback. No change to scan or delivery policy. Android/Linux fixtures cover missing files, mismatch, wrong mode and symlink rejection.
+- WebUI config, action-file and collection/import apply are serialized by an advisory lock in the root-owned private state directory. Android mksh needs explicit FD forwarding. CLI/daemon concurrency is outside this lock. Existing validation and cleanup preserved.
+- Exact candidate SHA-256 062d7a1f85c9e136a993403287dd90257f7291540ba5db51e99b4156d677eb37, 6264882 bytes. Independently repeated builds byte-identical with Go 1.27.4 (official archive hash verified). 44 archive entries, 43 installed payloads; other files unchanged. Build requires the exact baseline ZIP and clean pinned Core checkout. No private target or credential data in build.
+
+Isolated preinstall device fixture: watchdog repair PASS, quarantine 24 records 16.130s -> 0.318s (24 missing basenames restored, other fields identical), receipts 5 records 5.528s -> 0.331s (full parsed equality). Exact candidate Android HTTP assets 9/9, bootstrap/auth, disabled notification routes, config false->true->false, lock contention, foreign Origin rejection, request cleanup, empty inventories and action dry-run PASS; original mount and production config unchanged. This is not installed-candidate or real-browser acceptance.
+
+Remaining gates: fresh source/CI/review/merge, exact stage preflight and scoped owner install approval, owner-manual reboot, full installed-device delivery and WebUI acceptance including real browser control/Save/reload, job and dirty/unload paths; release only after all gates and separate owner approval. Cloud1 browser sandbox capability unavailable; do not weaken browser security. Previous intermittent follow-up singleflight CI behavior remains a separate issue.
