@@ -14,6 +14,8 @@ The runtime is available through **CLI v3** and a loopback-only standalone **Web
 
 Development candidate: see [V4.14.6 Core 0.7.2 and performance validation](source/vnext-issue2516/CORE072_PERF.md). This is not a public release or update-channel change.
 
+V4.14.7 development candidate: [Core 0.7.2 profile adapter compatibility](source/vnext-issue2516/PROFILE_COMPAT.md). The public stable channel remains unchanged.
+
 ## Current stable release
 
 | Field | Value |
