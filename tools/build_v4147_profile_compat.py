@@ -11,7 +11,7 @@ def build(base,out):
     with tempfile.TemporaryDirectory() as td,zipfile.ZipFile(base) as old:
         d=pathlib.Path(td)
         assert old.testzip() is None and len(set(old.namelist()))==len(old.namelist())==44
-        src=ROOT/"source/rc5-webui/v03-helper.go"
+        src=ROOT/"source/vnext-issue2516/profile-compat/v03-helper.go"
         helper=d/"helper"
         subprocess.run(["go","build","-buildvcs=false","-trimpath","-ldflags","-s -w -buildid=","-o",str(helper),str(src)],env=dict(os.environ,GOOS="android",GOARCH="arm64",CGO_ENABLED="0",GOTOOLCHAIN="local"),check=True)
         prop=old.read("module.prop").decode()

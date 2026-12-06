@@ -42,11 +42,11 @@ type target struct {
 }
 
 type collectionRequest struct {
-	Name         string          `json:"name"`
-	Mode         json.RawMessage `json:"mode,omitempty"`
-	Records      []target        `json:"records"`
-	PreviewToken string          `json:"preview_token,omitempty"`
-	Confirmation string          `json:"confirmation,omitempty"`
+	Name         string   `json:"name"`
+	Mode         string   `json:"mode"`
+	Records      []target `json:"records"`
+	PreviewToken string   `json:"preview_token,omitempty"`
+	Confirmation string   `json:"confirmation,omitempty"`
 }
 
 type backupDocument struct {
@@ -88,7 +88,7 @@ func main() {
 		output = map[string]any{"ok": true, "name": "targets", "records": records}
 	case "targets-preview":
 		requireArgs(3)
-		request, err := rt.readCollectionRequest(os.Args[2], "preview")
+		request, err := rt.readCollectionRequest(os.Args[2])
 		if err != nil {
 			fail(err)
 		}
@@ -99,7 +99,7 @@ func main() {
 		output = map[string]any{"ok": true, "validation": "pass", "changes": summarize(current, request.Records), "apply_requires_confirmation": "APPLY TARGETS"}
 	case "targets-apply":
 		requireArgs(3)
-		request, err := rt.readCollectionRequest(os.Args[2], "apply")
+		request, err := rt.readCollectionRequest(os.Args[2])
 		if err != nil {
 			fail(err)
 		}
@@ -209,7 +209,7 @@ func (rt runtime) requireRuntimeFile(path, bucket string, max int64) error {
 	return nil
 }
 
-func (rt runtime) readCollectionRequest(path, operation string) (collectionRequest, error) {
+func (rt runtime) readCollectionRequest(path string) (collectionRequest, error) {
 	var req collectionRequest
 	if err := rt.requireRuntimeFile(path, "requests", 256<<10); err != nil {
 		return req, err
@@ -220,16 +220,8 @@ func (rt runtime) readCollectionRequest(path, operation string) (collectionReque
 	if req.Name != "targets" {
 		return req, errors.New("collection name mismatch")
 	}
-	// Core 0.7.2 sends only stable name/records. The allowlisted command
-	// selects preview or apply; legacy explicit mode must agree with it.
-	if operation != "preview" && operation != "apply" {
-		return req, errors.New("invalid collection operation")
-	}
-	if req.Mode != nil {
-		var legacyMode string
-		if err := json.Unmarshal(req.Mode, &legacyMode); err != nil || legacyMode != operation {
-			return req, errors.New("collection mode does not match operation")
-		}
+	if req.Mode != "preview" && req.Mode != "apply" {
+		return req, errors.New("invalid collection mode")
 	}
 	records, err := normalizeTargets(req.Records)
 	if err != nil {
