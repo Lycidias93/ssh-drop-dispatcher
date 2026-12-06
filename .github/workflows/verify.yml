@@ -81,6 +81,10 @@ jobs:
           bash -n tools/pixel_local__sdd_v4144_stage_v1.sh
           python3 tools/build_v4145_batched_inventory.py --fixture
           bash -n tools/pixel_local__sdd_v4145_stage_v1.sh
+          python3 tests/verify_v4146_source.py
+          python3 -m py_compile tools/build_v4146_core_sync.py tests/verify_v4146_device.py
+          go test source/vnext-issue2516/inventory-batch.go source/vnext-issue2516/inventory-batch_test.go
+          bash -n tools/pixel_local__sdd_v4146_stage_v1.sh
 
       - name: Build RC4 secure standalone WebUI candidate
         shell: bash

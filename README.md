@@ -12,6 +12,8 @@ The runtime is available through **CLI v3** and a loopback-only standalone **Web
 
 **v4.14.2 stable hotfix (#69):** Download events now share one bounded follow-up worker instead of spawning overlapping scan processes. Long-running scan ownership and event recovery are hardened. The WebUI includes its SDD-specific styles and controls through the pinned Core's supported static assets. Existing target routing, SHA-256 verified delivery, Return Channel and Sortify behavior are preserved. Back up the installed module/configuration before updating and reboot after installing the Magisk ZIP. Cloud1 is not enabled as a target.
 
+Development candidate: see [V4.14.6 Core 0.7.2 and performance validation](source/vnext-issue2516/CORE072_PERF.md). This is not a public release or update-channel change.
+
 ## Current stable release
 
 | Field | Value |
