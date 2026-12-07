@@ -150,3 +150,7 @@ fresh_device_execution=no
 host_autoexecution_added=no
 arbitrary_remote_command_added=no
 ```
+
+### Android M1 scheduler descriptor portability
+
+The M1 preinstallation gate on Pixel 10 Pro XL (2026-12-07) exposed Android mksh's close-on-exec behavior: Toybox flock on a shell-private FD 9 returned Bad file descriptor, while explicit 9>&9 forwarding worked. The coordinator explicitly forwards FD 9 both to flock and to the reserved worker, while retaining the existing close in scan/sleep descendants. The real Android system-shell fixture with 32 concurrent requests observed exactly one reservation, one synthetic scan, and rejected an unbound worker. No live module install or marker migration occurred. Linux and CI acceptance remain separate from the complete paired device acceptance.

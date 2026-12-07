@@ -159,6 +159,13 @@ exec "$SDD_TEST_REAL_MV" "$@"
         self.assertEqual(gate.stat().st_ino, inode)
         self.assertFalse(list(self.state.glob(".followup.worker.lock.stale.*")))
 
+    def test_android_mksh_explicit_fd_forwarding_contract(self):
+        source = COORD.read_text()
+        self.assertEqual(source.count("flock -n 9 9>&9"), 2)
+        self.assertIn('sh "$0" worker </dev/null >/dev/null 2>&1 9>&9 &', source)
+        self.assertIn('--scan-once event_followup 9>&-', source)
+        self.assertIn('sleep "$backoff" 9>&-', source)
+
     def test_direct_worker_without_inherited_gate_refused(self):
         self.slot().mkdir()
         self.pending().write_text("1\\n")

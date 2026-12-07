@@ -21,7 +21,8 @@ def prepare(base):
         require(sha(archive.read(ENTRY)) == BASE_COORD_SHA, "unexpected base coordinator digest")
     source = COORD.read_bytes()
     subprocess.run(["sh", "-n"], input=source, check=True)
-    require(b'flock -n 9' in source and b'worker </dev/null' in source,
+    require(source.count(b'flock -n 9 9>&9') == 2 and
+            b'worker </dev/null >/dev/null 2>&1 9>&9 &' in source,
             "scheduler gate contract missing")
     result[ENTRY] = source
     return result
