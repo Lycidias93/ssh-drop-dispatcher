@@ -81,6 +81,12 @@ The read-only status helper and shell adapter implement all six M1 terminal outc
 
 Remaining: scan-side evidence publication and exact target-set alias reuse; Sortify v2 marker writer and rollback; complete restart/requeue/migration and consumer compatibility tests. Source-only, not an installed fix or a new release. The released v4.14.7 service has no `record_delivery_binding` call or `SDD_DELIVERY_BINDING_V1` writer in its shell files, although the historical Return candidate has one and the Return helper expects binding records. This is a source finding, not a proven live Return failure. Verify/restore binding publication and correlation before complete M1 acceptance; preserve existing receipts and IDs.
 
+## M1 Return binding restoration (source-only)
+
+The new deterministic source overlay in tools/prepare_vnext_m1_return.py composes the accepted M1 status overlay with a Return v1 writer for newly SHA-verified regular deliveries. It pins the local expected SHA before transfer, requires remote parity and an exact legacy done row, rechecks the local record and digest before publication, and preserves the historical SDD_DELIVERY_BINDING_V1 schema and ID. Publication uses private staging and an atomic no-replace hard link; existing exact bindings are idempotent and conflicting or symlink bindings fail closed without rewriting them. The dispatcher logs binding failure independently from outbound success. No old rows are backfilled, and the fixture does not establish Android filesystem durability or a full Return round trip. CI runs the isolated fixture and deterministic overlay preparation from the exact published stable archive.
+
+This is not the scan identity-index publisher, alias reuse fix, or Sortify v2 writer. Those remain open together with restart/requeue/rollback, consumer compatibility, exact candidate packaging and device acceptance. Stable and update metadata remain unchanged.
+
 ## Security boundaries
 
 - no host autoexecution;
