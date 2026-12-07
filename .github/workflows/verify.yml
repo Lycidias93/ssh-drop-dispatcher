@@ -61,9 +61,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -z "$(gofmt -l source/vnext-m1/*.go)"
-          GO111MODULE=off go vet ./source/vnext-m1
-          GO111MODULE=off go test -race -v ./source/vnext-m1
+          test -z "$(gofmt -l source/vnext-m1)"
+          GO111MODULE=off go vet ./source/vnext-m1/...
+          GO111MODULE=off go test -race -v ./source/vnext-m1/...
           echo "RESULT: SDD_VNEXT_M1_IDENTITY_INDEX_FIXTURES_PASS"
 
       - name: Verify M1 independent target free-space policy
@@ -76,6 +76,10 @@ jobs:
             https://github.com/Lycidias93/ssh-drop-dispatcher/releases/download/v4.14.7/ssh-drop-dispatcher-magisk-v4.14.7.zip \
             --output "$tmp/stable.zip"
           python3 tools/prepare_vnext_m1_space.py --base "$tmp/stable.zip" --output "$tmp/service.sh"
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/prepare_vnext_m1_status.py --base "$tmp/stable.zip" --output "$tmp/status-source"
+          GO111MODULE=off go build -trimpath -o "$tmp/status-helper" ./source/vnext-m1/cmd/status-plan
+          python3 tests/verify_status_adapter.py source/vnext-m1/status-service.inc.sh "$tmp/status-helper"
+          GO111MODULE=off GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$tmp/status-helper-android-arm64" ./source/vnext-m1/cmd/status-plan
 
       - name: Verify RC3 workflow contract
         shell: bash
