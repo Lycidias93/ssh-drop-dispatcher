@@ -51,6 +51,14 @@ The exact downloaded v4.14.7 ZIP was SHA-256 verified and inspected without exec
 
 The exact remaining requirements and original acceptance markers are retained in [#53](https://github.com/Lycidias93/ssh-drop-dispatcher/issues/53), [#54](https://github.com/Lycidias93/ssh-drop-dispatcher/issues/54), and [#55](https://github.com/Lycidias93/ssh-drop-dispatcher/issues/55).
 
+## M1 source preparation — independent target free-space limits
+
+`tools/prepare_vnext_m1_space.py` derives a source-only service overlay from the exact published v4.14.7 ZIP. It rejects a different archive or service digest and changes only the two pi3/pi4 minimum/warning selectors. It verifies the extracted functions in isolation: defaults, explicit independent values, absent/empty values, zero and unchanged other-target defaults. No service is started and no transfer is performed. The source fixture is wired into `verify.yml`.
+
+The overlay is **not** a new module package or installed fix. The released service still has the old behavior until a separately accepted M1 candidate is built and promoted. Existing custom pi3 values become effective independently; missing/empty values retain the established pi3 defaults. Check effective policy before any later installation.
+
+Remaining M1 migration design (not implementation): preserve old delivery records as historical evidence; introduce a versioned identity index keyed by semantic name, verified SHA-256, normalized target set and policy. Never derive verified content identity from cksum alone. Resolve aliases only with trusted content/target evidence; retain intentional suffixes. Backward-compatible readers must distinguish legacy, exact, alias-reused, conflict, quarantine and terminal-failure states. Keep old records and Sortify `policy=v4115` readable; atomically publish a verified v2 marker only after delivery verification. Require fixtures for migration/restart, alias conflicts, partial target success, rollback, remote mismatch, missing source and independent free-space policy before complete M1 acceptance.
+
 ## Security boundaries
 
 - no host autoexecution;
