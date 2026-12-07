@@ -82,6 +82,7 @@ jobs:
           python3 tests/verify_status_adapter.py source/vnext-m1/status-service.inc.sh "$tmp/status-helper"
           GO111MODULE=off go build -trimpath -o "$tmp/scan-helper" ./source/vnext-m1/cmd/scan-publish
           PYTHONDONTWRITEBYTECODE=1 python3 tools/prepare_vnext_m1_scan_index.py --base "$tmp/stable.zip" --output "$tmp/scan-source" --helper "$tmp/scan-helper"
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/prepare_vnext_m1_alias.py --base "$tmp/stable.zip" --output "$tmp/alias-source" --status-helper "$tmp/status-helper" --scan-helper "$tmp/scan-helper"
           GO111MODULE=off GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$tmp/scan-helper-android-arm64" ./source/vnext-m1/cmd/scan-publish
           GO111MODULE=off GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$tmp/status-helper-android-arm64" ./source/vnext-m1/cmd/status-plan
 

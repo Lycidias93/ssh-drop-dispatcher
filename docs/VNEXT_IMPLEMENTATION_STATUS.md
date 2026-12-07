@@ -95,6 +95,14 @@ The deterministic tools/prepare_vnext_m1_scan_index.py overlay composes the acce
 
 This increment does not yet change the legacy alias decision or Sortify marker, repair interrupted publication from existing completion records, or bind the helper binary into a module candidate. The existing cooperative scan lock and trusted parent directory are preconditions; this is not a new cross-process lock design or live Android filesystem acceptance. Remaining integration and full device gates still apply.
 
+## M1 exact-target alias reuse (source-only)
+
+The tools/prepare_vnext_m1_alias.py overlay composes the merged scan-index overlay. The queue and processing callsites use the same subshell guard. The guard checks the current artifact digest/legacy record, current target route and scan-lock owner; uses the existing read-only status helper to select a validated identity candidate; and allows alias reuse only on PASS_ALIAS_REUSED with fresh per-target SHA, exact selected remote name and legacy record, plus local identity and lock rechecks. It no longer trusts legacy digest markers as a successful reuse decision. Historical alias markers or completion without sufficient proof block ambiguous alias delivery rather than silently upgrading it. Intentional dash/date/build suffixes remain literal; only parenthesized positive download suffixes are canonicalized.
+
+No alias done/completion/Return binding is fabricated for the requested filename; existing state remains intact. Notification and a log report successful reuse. If the alias guard is disabled, an indexed alias is held instead of falling through to a conflicting transfer; conflict/corruption also holds the candidate without creating permanent quarantine state. Historical canonical-collision quarantine is respected for each target in the regular transfer loop. Synthetic fixtures cover unindexed aliases, untrusted markers/completion, exact normalized targets, both alias directions, remote/local drift, missing remote, quarantine, lock loss, disabled reuse, corrupt index, and literal suffixes.
+
+The new gate hashes and plans each eligible queue/processing candidate; scan performance and bounded retry behavior require candidate acceptance. Sortify still consumes the legacy marker contract; v2 publication, alias-aware consumer behavior, legacy migration/restart/rollback and device acceptance remain mandatory. No stable package, runtime or update metadata change.
+
 ## Security boundaries
 
 - no host autoexecution;
