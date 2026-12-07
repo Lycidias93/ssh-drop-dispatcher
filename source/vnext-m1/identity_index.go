@@ -187,7 +187,14 @@ func encoded(r Record) ([]byte, error) {
 	if err := r.validate(); err != nil {
 		return nil, err
 	}
-	return json.Marshal(r)
+	data, err := json.Marshal(r)
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > maxRecord {
+		return nil, ErrInvalid
+	}
+	return data, nil
 }
 func privateDir(dir string) error {
 	info, err := os.Lstat(dir)

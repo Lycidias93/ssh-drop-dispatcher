@@ -1,6 +1,8 @@
 package identityindex
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -174,5 +176,40 @@ func TestCapacityDoesNotOverwrite(t *testing.T) {
 	}
 	if rows, err := Load(dir); err != nil || len(rows) != 1 {
 		t.Fatal("index became unreadable", err)
+	}
+}
+
+func TestOversizedRecordDoesNotPoisonIndex(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	good := sample(t, "file.zip", a, "pi3")
+	id, err := Publish(dir, good)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var targets []string
+	for i := 0; i < 64; i++ {
+		targets = append(targets, fmt.Sprintf("target_%02d", i))
+	}
+	large := sample(t, strings.Repeat("&", 250)+".zip", a, targets...)
+	raw, err := json.Marshal(large)
+	if err != nil || len(raw) <= maxRecord {
+		t.Fatal("fixture must exceed encoded size limit", len(raw), err)
+	}
+	if _, err := Publish(dir, large); !errors.Is(err, ErrInvalid) {
+		t.Fatal("oversized record not rejected", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 || entries[0].Name() != id {
+		t.Fatal("rejected publication changed index", entries, err)
+	}
+	rows, err := Load(dir)
+	if err != nil || len(rows) != 1 || !reflect.DeepEqual(rows[0], good) {
+		t.Fatal("valid index poisoned", rows, err)
+	}
+	if _, err := Publish(dir, sample(t, "other.zip", a, "pi4")); err != nil {
+		t.Fatal("subsequent valid publication failed", err)
 	}
 }
