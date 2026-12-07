@@ -73,6 +73,14 @@ The v4.14.7 service also has two concrete integration hazards: `handle_duplicate
 
 Next implementation boundary: integrate this evidence contract into exact v4.14.7-derived scan/status/wait and marker paths under the existing lock, with fresh expected-content/target binding and compatibility with legacy state and Return/Sortify consumers. Add the six original terminal outcomes and fail-closed quarantine/terminal handling; test partial delivery, stale/missing source, alias conflicts, requeue/restart and rollback, then build an exact candidate. Keep full M1 acceptance and device installation separate. Do not treat the library fixture marker as the original full M1 marker.
 
+## M1 status/wait source integration
+
+The read-only status helper and shell adapter implement all six M1 terminal outcomes plus PENDING. They require independently established SHA-256, fresh exact remote filename/content proof on every normalized target, exact legacy done records and no quarantine. Legacy records without expected SHA are insufficient; aliases without a trusted digest fail closed. Wait pins the expected identity across polls. The workflow preflight captures the artifact SHA and exact record, rechecks after target checks, and passes both to wait. No scan/index/marker state is written by status.
+
+`tools/prepare_vnext_m1_status.py` derives only service/workflow sources from the exact published archive, after the space overlay, checking anchors, syntax, determinism and readback. CI runs native Go/race/vet, 16 synthetic adapter cases and an Android arm64 cross-build. The original `final_gate` and wait result fields remain, but terminal failures return 2 rather than pending 1; unavailable remote hashes are unknown, and the historical Sortify marker field is not checked. Audit existing consumers before acceptance. Poll count is bounded; this does not establish a hard overall deadline for individual SSH calls.
+
+Remaining: scan-side evidence publication and exact target-set alias reuse; Sortify v2 marker writer and rollback; complete restart/requeue/migration and consumer compatibility tests. Source-only, not an installed fix or a new release. The released v4.14.7 service has no `record_delivery_binding` call or `SDD_DELIVERY_BINDING_V1` writer in its shell files, although the historical Return candidate has one and the Return helper expects binding records. This is a source finding, not a proven live Return failure. Verify/restore binding publication and correlation before complete M1 acceptance; preserve existing receipts and IDs.
+
 ## Security boundaries
 
 - no host autoexecution;
