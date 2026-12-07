@@ -103,6 +103,14 @@ No alias done/completion/Return binding is fabricated for the requested filename
 
 The new gate hashes and plans each eligible queue/processing candidate; scan performance and bounded retry behavior require candidate acceptance. Sortify still consumes the legacy marker contract; v2 publication, alias-aware consumer behavior, legacy migration/restart/rollback and device acceptance remain mandatory. No stable package, runtime or update metadata change.
 
+## M1 prerequisite: follow-up scheduler generation safety (source-only)
+
+Repeated Verify failures at main a0204ce and alias PR #92 observed two reservations during the unchanged 220-request test despite all M1 fixtures passing. The original request-only failure remains unexplained: the old exact coordinator passed the same test on Cloud1 and the request-only fixture does not invoke reconcile. Separately, #54 demonstrated a stale-reaper race in the original coordinator.
+
+The corrected coordinator in source/vnext-issue69/tools/sdd-followup-coalesce.sh uses a persistent kernel flock gate, acquired nonblocking before any recovery or reservation and inherited by the worker through FD 9 for its entire lifetime. The legacy slot remains diagnostic and migration evidence. The gate inode is never unlinked; recovery, retirement and reservation share the same exclusion boundary, an unbound worker is refused, unavailable flock preserves pending state, and the gate descriptor is closed in service/sleep children. Worker start/exit and reason are logged to distinguish future request-only failures without logging each coalesced request. The original contention assertion is unchanged; added deterministic stale-reaper interleaving, unbound worker and missing-capability fixtures.
+
+The historical v4.14.2 CI-only candidate builder consumes this corrected source, not a replacement public v4.14.2 release. tools/prepare_vnext_m1_scheduler.py composes the alias source overlay and substitutes the corrected coordinator only after exact v4.14.7 archive and coordinator SHA verification. The released archives, stable update metadata, and installed runtime are unchanged. Linux fixture evidence is not an Android acceptance: prove actual Toybox flock/FD inheritance and filesystem semantics, quiesce all old non-flock workers before candidate activation, preserve legacy state and existing rollback, and verify recovery/requeue/latency on the device. Never mix old and new scheduler writers. This prerequisite does not promote M2 or close #54.
+
 ## Security boundaries
 
 - no host autoexecution;
