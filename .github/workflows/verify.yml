@@ -57,6 +57,17 @@ jobs:
           set -euo pipefail
           bash tests/sdd-vnext-m1-identity-fixtures.sh
 
+      - name: Verify M1 independent target free-space policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/Lycidias93/ssh-drop-dispatcher/releases/download/v4.14.7/ssh-drop-dispatcher-magisk-v4.14.7.zip \
+            --output "$tmp/stable.zip"
+          python3 tools/prepare_vnext_m1_space.py --base "$tmp/stable.zip" --output "$tmp/service.sh"
+
       - name: Verify RC3 workflow contract
         shell: bash
         run: |
