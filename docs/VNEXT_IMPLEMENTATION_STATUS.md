@@ -59,6 +59,20 @@ The overlay is **not** a new module package or installed fix. The released servi
 
 Remaining M1 migration design (not implementation): preserve old delivery records as historical evidence; introduce a versioned identity index keyed by semantic name, verified SHA-256, normalized target set and policy. Never derive verified content identity from cksum alone. Resolve aliases only with trusted content/target evidence; retain intentional suffixes. Backward-compatible readers must distinguish legacy, exact, alias-reused, conflict, quarantine and terminal-failure states. Keep old records and Sortify `policy=v4115` readable; atomically publish a verified v2 marker only after delivery verification. Require fixtures for migration/restart, alias conflicts, partial target success, rollback, remote mismatch, missing source and independent free-space policy before complete M1 acceptance.
 
+## M1 additive identity evidence index (source-only)
+
+`source/vnext-m1/identity_index.go` is an isolated Go library implementing `SDD_IDENTITY_INDEX_V2`. It is not yet a packaged binary, a dispatcher callsite, a migration runner, or a new runtime authority.
+
+- `Import` requires the exact existing legacy record, an independently established expected SHA-256 and exact remote filename/SHA evidence for every normalized target. It keeps the original `SDD-<16 hex>` delivery ID derivation and `policy=v4115`. It refuses missing, duplicate, foreign-target or inconsistent proofs and never promotes cksum alone.
+- `Lookup` distinguishes exact and parenthesized-alias **candidates**, SHA conflict, target conflict, ambiguity and absence. Dash/date/build suffixes remain literal. Candidate match is not a terminal delivery PASS; the trusted caller must freshly reverify the selected actual remote filename and content on every target.
+- `Publish` stores immutable, content-addressed, canonical JSON in a trusted, caller-owned 0700 directory (0600 records), using same-directory staging, sync, no-overwrite atomic hard link and exact readback. `Load` rejects corrupt, malformed, symlink or incompatible evidence. An orphan staging file is not evidence. Idempotent publication of an existing exact record works at capacity.
+- The source fixture bounds the directory to 4096 entries (including orphan staging files), record reads to 64 KiB, and target sets to 64 inputs. Capacity is fail-closed, not eviction. A production sizing/retention and Android filesystem/ownership/serialization review is required before integration. The caller must own the trusted state directory and existing scan lock, and handle interrupted staging cleanup without deleting committed evidence.
+- The existing `dispatch.done`, `dispatch.complete`, quarantine/inflight data, receipts, Sortify markers and Return v1 correlation remain unchanged. No historical records are silently upgraded. The caller must prove that the expected digest and legacy record refer to the same actual artifact, preserve verified per-target evidence, and never reconstruct an expected SHA from an unverified remote object alone.
+
+The v4.14.7 service also has two concrete integration hazards: `handle_duplicate_alias` may reuse a digest-named Sortify marker on existence alone, without checking its target set; `delivery_status` can report `final_gate=PASS` from remote existence and legacy state without comparing all remote digests to an independently established expected SHA. These are part of existing M1 #53, not fixed by the isolated library.
+
+Next implementation boundary: integrate this evidence contract into exact v4.14.7-derived scan/status/wait and marker paths under the existing lock, with fresh expected-content/target binding and compatibility with legacy state and Return/Sortify consumers. Add the six original terminal outcomes and fail-closed quarantine/terminal handling; test partial delivery, stale/missing source, alias conflicts, requeue/restart and rollback, then build an exact candidate. Keep full M1 acceptance and device installation separate. Do not treat the library fixture marker as the original full M1 marker.
+
 ## Security boundaries
 
 - no host autoexecution;

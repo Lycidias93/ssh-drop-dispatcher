@@ -57,6 +57,15 @@ jobs:
           set -euo pipefail
           bash tests/sdd-vnext-m1-identity-fixtures.sh
 
+      - name: Verify M1 additive identity evidence index
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l source/vnext-m1/*.go)"
+          GO111MODULE=off go vet ./source/vnext-m1
+          GO111MODULE=off go test -race -v ./source/vnext-m1
+          echo "RESULT: SDD_VNEXT_M1_IDENTITY_INDEX_FIXTURES_PASS"
+
       - name: Verify M1 independent target free-space policy
         shell: bash
         run: |
