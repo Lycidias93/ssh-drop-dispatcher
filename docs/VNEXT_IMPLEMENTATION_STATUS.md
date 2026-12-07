@@ -87,6 +87,14 @@ The new deterministic source overlay in tools/prepare_vnext_m1_return.py compose
 
 This is not the scan identity-index publisher, alias reuse fix, or Sortify v2 writer. Those remain open together with restart/requeue/rollback, consumer compatibility, exact candidate packaging and device acceptance. Stable and update metadata remain unchanged.
 
+## M1 scan-side identity index publication (source-only)
+
+The separate write-only scan helper in source/vnext-m1/cmd/scan-publish uses the existing Import, Lookup and Publish contracts. It validates complete proof sets before directory creation, rejects conflicting/ambiguous/alias candidates rather than rewriting the index, preserves exact idempotent evidence, and requires a real non-group/world-writable state parent and a private index directory. It does not expose a new command through the public CLI and never contacts a target itself.
+
+The deterministic tools/prepare_vnext_m1_scan_index.py overlay composes the accepted Return overlay. Only the normal completion branch after at least one newly recorded delivery with the pinned SHA can request publication. The scan caller checks ownership of the existing scan lock, exact local legacy record and SHA, all target-specific done/quarantine states, and a fresh SHA for the actual remote name on every routed target. It rechecks local and state evidence plus scan ownership before invoking the writer. Existing legacy completion and markers are not rewritten; publication failure logs independently and does not change legacy delivery state. Synthetic fixtures cover partial/mismatched/quarantined delivery, changed source, duplicate targets, lock loss, exact idempotence, SHA/target/alias conflicts and symlink refusal.
+
+This increment does not yet change the legacy alias decision or Sortify marker, repair interrupted publication from existing completion records, or bind the helper binary into a module candidate. The existing cooperative scan lock and trusted parent directory are preconditions; this is not a new cross-process lock design or live Android filesystem acceptance. Remaining integration and full device gates still apply.
+
 ## Security boundaries
 
 - no host autoexecution;
