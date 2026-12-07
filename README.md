@@ -8,31 +8,27 @@ SSH Drop Dispatcher is an Android/Magisk file-drop dispatcher for rooted devices
 
 `v4.14.0` adds **Return Channel v1**, a verified pull path for result artifacts from an already configured SSH target back to Android. SDD remains a transport layer: it does not become a remote execution engine, RPC service or generic remote shell.
 
-The runtime is available through **CLI v3** and a loopback-only standalone **WebUI Core 0.6**. Public packages contain no private targets, private IP addresses, private hostnames, private paths, SSH private keys or ntfy tokens.
+The runtime is available through **CLI v3** and a loopback-only standalone **WebUI Core 0.7.2**. Public packages contain no private targets, private IP addresses, private hostnames, private paths, SSH private keys or ntfy tokens.
 
-**v4.14.2 stable hotfix (#69):** Download events now share one bounded follow-up worker instead of spawning overlapping scan processes. Long-running scan ownership and event recovery are hardened. The WebUI includes its SDD-specific styles and controls through the pinned Core's supported static assets. Existing target routing, SHA-256 verified delivery, Return Channel and Sortify behavior are preserved. Back up the installed module/configuration before updating and reboot after installing the Magisk ZIP. Cloud1 is not enabled as a target.
-
-Development candidate: see [V4.14.6 Core 0.7.2 and performance validation](source/vnext-issue2516/CORE072_PERF.md). This is not a public release or update-channel change.
-
-V4.14.7 development candidate: [Core 0.7.2 profile adapter compatibility](source/vnext-issue2516/PROFILE_COMPAT.md). The public stable channel remains unchanged.
+**v4.14.7:** Less redundant watchdog work and directory scanning, faster inventories, WebUI Core 0.7.2 and corrected target/profile preview and apply. Back up the installed module/configuration before updating and reboot after installing the Magisk ZIP.
 
 ## Current stable release
 
 | Field | Value |
 |---|---|
-| Public release | `4.14.2` |
-| versionCode | `4140200` |
-| Release asset | `ssh-drop-dispatcher-magisk-v4.14.2.zip` |
+| Public release | `4.14.7` |
+| versionCode | `4140700` |
+| Release asset | `ssh-drop-dispatcher-magisk-v4.14.7.zip` |
 | Module ID | `ssh_drop_dispatcher` |
 | Runtime SoT | `/data/adb/ssh-drop-dispatcher` |
 | Magisk module path | `/data/adb/modules/ssh_drop_dispatcher` |
 | Default scan directory | `/storage/emulated/0/Download` |
-| WebUI Core | `0.6.0` |
+| WebUI Core | `0.7.2` |
 | Return Channel | `v1` |
 | Sortify marker policy | `v4115` |
 | Update metadata | `update.json` |
 
-Download the package and checksum file from the [v4.14.2 GitHub release](https://github.com/Lycidias93/ssh-drop-dispatcher/releases/tag/v4.14.2).
+Download the package and checksum file from the [v4.14.7 GitHub release](https://github.com/Lycidias93/ssh-drop-dispatcher/releases/tag/v4.14.7).
 
 ## Highlights
 
@@ -79,7 +75,7 @@ A missing required Bash interpreter is fail-closed. Python payload delivery rema
 
 ## Install / update
 
-1. Download `ssh-drop-dispatcher-magisk-v4.14.2.zip` from the [v4.14.2 release](https://github.com/Lycidias93/ssh-drop-dispatcher/releases/tag/v4.14.2).
+1. Download `ssh-drop-dispatcher-magisk-v4.14.7.zip` from the [v4.14.7 release](https://github.com/Lycidias93/ssh-drop-dispatcher/releases/tag/v4.14.7).
 2. Optionally verify the archive against the release `SHA256SUMS` asset.
 3. Install the ZIP through Magisk.
 4. Reboot Android normally.
@@ -296,10 +292,11 @@ The user-facing delta since `v4.13.0` is:
 - bounded named-file dispatch for `dispatch-file`;
 - single-flight/coalesced event follow-up scans to reduce lock contention.
 
-See [v4.14.2 release notes](RELEASE_NOTES_V4.14.2.md) and the [Changelog](CHANGELOG.md).
+See [v4.14.7 release notes](RELEASE_NOTES_V4.14.7.md) and the [Changelog](CHANGELOG.md).
 
 ## Documentation
 
+- [v4.14.7 release notes](RELEASE_NOTES_V4.14.7.md)
 - [v4.14.2 release notes](RELEASE_NOTES_V4.14.2.md)
 - [v4.14.0 release notes](RELEASE_NOTES_V4.14.0.md)
 - [Return Channel v1 stable guide](docs/RETURN_CHANNEL_V1_STABLE.md)
