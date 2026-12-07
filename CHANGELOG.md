@@ -2,6 +2,14 @@
 
 This changelog tracks public, user-relevant stable changes. Historical RC/build/verification bookkeeping remains available in Git history but is intentionally omitted here.
 
+## v4.14.7 - 2026-12-07
+
+- Reduced unnecessary watchdog writes and directory scans, especially with many unrelated files in the download directory.
+- Improved the loading speed of failure, quarantine and delivery receipt inventories; restored missing filenames in quarantine entries.
+- Updated the standalone WebUI to Core 0.7.2, with improved navigation and settings handling.
+- Fixed target/profile preview and apply compatibility with the current WebUI, including import confirmation and rollback handling.
+- Serialized overlapping WebUI settings and profile changes to prevent conflicting updates.
+
 ## v4.14.2 - 2026-11-10
 
 - Fixed a dispatcher slowdown where overlapping Download events could spawn too many follow-up scans. Events are now grouped into one managed worker.
