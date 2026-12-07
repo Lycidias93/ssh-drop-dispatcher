@@ -24,9 +24,10 @@ owner_alive(){
 }
 # All new contenders share one stable inode. Never unlink the gate. The
 # directory is a legacy diagnostic/migration record, not the exclusion lock.
+# Android mksh closes shell-private descriptors across exec unless forwarded.
 gate_lock(){
-  if [ -x /system/bin/toybox ]; then /system/bin/toybox flock -n 9
-  else flock -n 9
+  if [ -x /system/bin/toybox ]; then /system/bin/toybox flock -n 9 9>&9
+  else flock -n 9 9>&9
   fi
 }
 gate_supported(){
@@ -44,7 +45,7 @@ reserve(){
   if mkdir "$SLOT" 2>/dev/null; then
     now > "$SLOT/created_at" || return 1
     # Worker inherits the locked open file description, not just its pathname.
-    sh "$0" worker </dev/null >/dev/null 2>&1 &
+    sh "$0" worker </dev/null >/dev/null 2>&1 9>&9 &
     note "INFO followup_reserved pid=$! policy=singleflight"
   fi
 }
