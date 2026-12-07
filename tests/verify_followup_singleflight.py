@@ -104,6 +104,82 @@ exit 0
         self.assertIn("followup_orphan_recovered",
                       (self.state / "log/dispatch.log").read_text())
 
+    def test_concurrent_stale_reapers_cannot_replace_new_generation(self):
+        import shutil
+        self.pending().write_text("1\\n")
+        self.slot().mkdir()
+        (self.slot() / "pid").write_text("99999999\\n")
+        (self.slot() / "created_at").write_text(str(int(time.time()) - 130))
+        (self.state / "scan.lock").mkdir()
+        bindir = self.root / "bin"
+        bindir.mkdir()
+        entered = self.root / "entered"
+        release = self.root / "release"
+        mv = bindir / "mv"
+        real_mv = shutil.which("mv")
+        self.assertIsNotNone(real_mv)
+        mv.write_text("""#!/bin/sh
+: > "$SDD_TEST_ENTERED"
+attempt=0
+while [ ! -f "$SDD_TEST_RELEASE" ]; do
+  [ "$attempt" -lt 100 ] || exit 1
+  attempt=$((attempt+1))
+  sleep 0.05
+done
+exec "$SDD_TEST_REAL_MV" "$@"
+""")
+        mv.chmod(0o755)
+        env = dict(self.env, PATH=str(bindir) + os.pathsep + os.environ["PATH"],
+                   SDD_TEST_ENTERED=str(entered), SDD_TEST_RELEASE=str(release),
+                   SDD_TEST_REAL_MV=real_mv)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            first = pool.submit(self.invoke, "reconcile", env)
+            try:
+                self.await_condition(entered.exists, deadline=4)
+                # Reaper A is paused after observing the stale generation.
+                # B must not retire it or reserve any replacement.
+                self.invoke("reconcile")
+                self.assertEqual((self.slot() / "pid").read_text(), "99999999\\n")
+                self.assertFalse((self.state / "log/dispatch.log").exists())
+            finally:
+                release.touch()
+            first.result(timeout=8)
+        self.await_condition(lambda: (self.slot() / "pid").exists() and
+                             (self.slot() / "pid").read_text().strip() != "99999999")
+        gate = self.state / ".followup.worker.flock"
+        self.assertTrue(gate.is_file())
+        inode = gate.stat().st_ino
+        self.invoke("reconcile")
+        (self.state / "scan.lock").rmdir()
+        self.await_condition(lambda: self.call_count() == 1 and not self.slot().exists())
+        log = (self.state / "log/dispatch.log").read_text()
+        self.assertEqual(log.count("followup_orphan_recovered"), 1, log)
+        self.assertEqual(log.count("followup_reserved"), 1, log)
+        self.assertFalse(self.pending().exists())
+        self.assertEqual(gate.stat().st_ino, inode)
+        self.assertFalse(list(self.state.glob(".followup.worker.lock.stale.*")))
+
+    def test_direct_worker_without_inherited_gate_refused(self):
+        self.slot().mkdir()
+        self.pending().write_text("1\\n")
+        result = subprocess.run(["sh", str(COORD), "worker"], env=self.env,
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.slot() / "pid").exists())
+        self.assertTrue(self.pending().exists())
+        self.assertEqual(self.call_count(), 0)
+
+    def test_unavailable_flock_preserves_pending(self):
+        empty_path = self.root / "no-tools"
+        empty_path.mkdir()
+        result = subprocess.run(["/bin/sh", str(COORD), "request"],
+                                env=dict(self.env, PATH=str(empty_path)),
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.pending().exists())
+        self.assertFalse(self.slot().exists())
+        self.assertEqual(self.call_count(), 0)
+
     def test_event_arrives_while_followup_scan_running(self):
         env = dict(self.env, SDD_TEST_SCAN_DELAY="2")
         self.invoke("request", env)
